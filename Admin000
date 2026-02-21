@@ -1,0 +1,108 @@
+-- CONFIG
+local KEY_CORRETA = "DIVINO999"
+local PREFIX = "!"
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+repeat task.wait() until player:FindFirstChild("PlayerGui")
+
+-- GUI
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "KeyGUI"
+gui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,300,0,150)
+frame.Position = UDim2.new(0.5,-150,0.5,-75)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+local box = Instance.new("TextBox", frame)
+box.Size = UDim2.new(1,-20,0,40)
+box.Position = UDim2.new(0,10,0,20)
+box.PlaceholderText = "Digite a Key"
+box.Text = ""
+box.BackgroundColor3 = Color3.fromRGB(40,40,40)
+box.TextColor3 = Color3.new(1,1,1)
+
+local btn = Instance.new("TextButton", frame)
+btn.Size = UDim2.new(1,-20,0,40)
+btn.Position = UDim2.new(0,10,0,80)
+btn.Text = "Verificar"
+btn.BackgroundColor3 = Color3.fromRGB(0,170,0)
+btn.TextColor3 = Color3.new(1,1,1)
+
+local unlocked = false
+
+btn.MouseButton1Click:Connect(function()
+	if box.Text == KEY_CORRETA then
+		unlocked = true
+		gui:Destroy()
+		print("ADMIN ATIVADO ✔")
+	else
+		box.Text = "KEY ERRADA"
+	end
+end)
+
+-- ADMIN
+local function getPlayer(name)
+	for _,v in pairs(Players:GetPlayers()) do
+		if string.sub(string.lower(v.Name),1,#name) == string.lower(name) then
+			return v
+		end
+	end
+end
+
+player.Chatted:Connect(function(msg)
+	if not unlocked then return end
+	
+	local args = string.split(msg," ")
+	local cmd = string.lower(args[1])
+
+	-- SPEED
+	if cmd == PREFIX.."speed" then
+		local hum = player.Character and player.Character:FindFirstChild("Humanoid")
+		if hum then hum.WalkSpeed = tonumber(args[2]) or 50 end
+	end
+
+	-- JUMP
+	if cmd == PREFIX.."jump" then
+		local hum = player.Character and player.Character:FindFirstChild("Humanoid")
+		if hum then hum.JumpPower = tonumber(args[2]) or 100 end
+	end
+
+	-- TP
+	if cmd == PREFIX.."tp" then
+		local target = getPlayer(args[2])
+		if target and target.Character then
+			player.Character.HumanoidRootPart.CFrame =
+				target.Character.HumanoidRootPart.CFrame
+		end
+	end
+
+	-- KILL
+	if cmd == PREFIX.."kill" then
+		local target = getPlayer(args[2])
+		if target and target.Character then
+			target.Character:BreakJoints()
+		end
+	end
+
+	-- FLY
+	if cmd == PREFIX.."fly" then
+		local char = player.Character
+		local hrp = char:WaitForChild("HumanoidRootPart")
+		local bv = Instance.new("BodyVelocity", hrp)
+		bv.Velocity = Vector3.new(0,50,0)
+		bv.MaxForce = Vector3.new(9e9,9e9,9e9)
+	end
+
+	if cmd == PREFIX.."unfly" then
+		local hrp = player.Character.HumanoidRootPart
+		for _,v in pairs(hrp:GetChildren()) do
+			if v:IsA("BodyVelocity") then
+				v:Destroy()
+			end
+		end
+	end
+end)
